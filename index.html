@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frases de Baixo — biblioteca de frases para contrabaixo</title>
+<meta name="description" content="60 frases de contrabaixo em 4 coleções, com tablatura sincronizada, áudio, transposição para os 12 tons e andamento ajustável.">
+<meta name="theme-color" content="#12141c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#12141c; --bg2:#171a26; --card:#1c2030; --card2:#232840;
+  --text:#eef0f8; --muted:#a7adc4; --line:#2e3450;
+  --accent:#ffb454; --accent2:#7ee0c3; --accent3:#ff7e9d;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1100px 500px at 85% -10%,#2a2f4d 0,var(--bg) 55%);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+a{color:var(--accent2)}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:8px 0 18px}
+h1{font-size:clamp(28px,5vw,42px);margin:0;letter-spacing:-.5px}
+h1 .hl{color:var(--accent)}
+.sub{color:var(--muted);margin:4px 0 0;max-width:560px}
+#installBtn{display:none;background:var(--accent);color:#241a05;border:0;border-radius:999px;
+  padding:10px 18px;font-weight:700;cursor:pointer;font-size:15px}
+#iosHint{display:none;color:var(--muted);font-size:13px;max-width:300px}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.player-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.player-head h2{margin:0;font-size:22px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  background:#2c3352;color:var(--accent2);border:1px solid var(--line)}
+.badge.level{color:var(--accent)}
+.tip{color:var(--muted);margin:8px 0 14px}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:12px 0}
+.controls label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.controls .row{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--text)}
+select,input[type=search]{background:var(--bg2);color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:9px 11px;font-size:15px}
+input[type=range]{accent-color:var(--accent);width:170px}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+#playBtn{background:var(--accent);color:#241a05;border:0;border-radius:999px;width:64px;height:64px;
+  font-size:26px;cursor:pointer;flex:0 0 auto;box-shadow:0 8px 20px rgba(255,180,84,.35)}
+#playBtn:active{transform:scale(.96)}
+.transport{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#bpmVal{font-weight:800;color:var(--text);min-width:74px}
+.tab-scroll{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+table.tab{border-collapse:collapse;min-width:720px;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+table.tab td,table.tab th{padding:3px 0;text-align:center;font-size:14px;color:var(--muted)}
+table.tab td.cell{border-top:1px solid #3a4060;color:var(--text);font-weight:700;min-width:19px}
+table.tab td.cell.rest{color:#565e7d;font-weight:400}
+table.tab td.cell.now{background:rgba(255,180,84,.28);border-radius:6px;color:#fff}
+table.tab td.bar{border-left:2px solid #4a5178}
+table.tab th.string{text-align:right;padding-right:10px;color:var(--accent2);font-weight:800}
+table.tab tr.beats td{font-size:11px;color:#6b7292;padding-top:6px}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg2);color:var(--muted);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;cursor:pointer;font-size:14px;font-weight:600}
+.chip.on{background:var(--accent);color:#241a05;border-color:var(--accent)}
+.progress{color:var(--muted);font-size:14px;margin-left:auto}
+.progress b{color:var(--accent2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;cursor:pointer;
+  transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.card h3{margin:0 0 6px;font-size:16px}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.card .acts{display:flex;gap:8px;margin-top:12px}
+.mini{background:var(--bg2);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600}
+.mini.on{color:#241a05;background:var(--accent2);border-color:var(--accent2)}
+.mini.fav.on{background:var(--accent3);border-color:var(--accent3);color:#2a0d16}
+.empty{color:var(--muted);padding:26px;text-align:center}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+@media (max-width:640px){
+  .wrap{padding:14px 12px 32px}
+  #playBtn{width:56px;height:56px}
+  input[type=range]{width:140px}
+  .progress{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Frases de <span class="hl">Baixo</span></h1>
+      <p class="sub">60 frases em 4 coleções para sair do mesmo caminho no braço: ouça, siga a tablatura, mude o tom e encaixe no seu groove.</p>
+    </div>
+    <div>
+      <button id="installBtn" type="button">Instalar app</button>
+      <p id="iosHint">No iPhone: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b> para instalar.</p>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="Tocador de frase">
+    <div class="player-head">
+      <h2 id="pTitle">—</h2>
+      <span><span class="badge" id="pCollection"></span> <span class="badge level" id="pLevel"></span></span>
+    </div>
+    <p class="tip" id="pTip"></p>
+    <div class="transport">
+      <button id="playBtn" type="button" aria-label="Tocar ou pausar">▶</button>
+      <div class="controls" style="margin:0">
+        <label>Tonalidade
+          <select id="keySel" aria-label="Tonalidade"></select>
+        </label>
+        <label>Andamento <span id="bpmVal">96 BPM</span>
+          <input id="bpm" type="range" min="80" max="200" step="2" value="96" aria-label="Andamento em BPM">
+        </label>
+        <label class="row"><input id="loop" type="checkbox" checked> Repetir</label>
+        <label class="row"><input id="metro" type="checkbox"> Metrônomo</label>
+        <label class="row"><input id="favNow" type="checkbox"> Favorita</label>
+        <label class="row"><input id="studiedNow" type="checkbox"> Estudada</label>
+      </div>
+    </div>
+    <div class="tab-scroll"><table class="tab" id="tabTable" aria-label="Tablatura da frase"></table></div>
+    <p class="legend">Tablatura de 4 cordas · 2 compassos em 4/4 · <b>P</b> = pausa · <b>H</b> = hammer-on · <b>/</b> = slide · o número é a casa.</p>
+  </section>
+
+  <section aria-label="Biblioteca de frases">
+    <div class="filters">
+      <div class="chips" id="collectionChips"></div>
+      <select id="levelSel" aria-label="Filtrar por nível">
+        <option value="">Todos os níveis</option>
+        <option>Básico</option><option>Intermediário</option><option>Avançado</option>
+      </select>
+      <input id="search" type="search" placeholder="Buscar frase ou dica…" aria-label="Buscar">
+      <label class="row" style="display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px">
+        <input id="onlyFav" type="checkbox"> Só favoritas</label>
+      <span class="progress" id="progress"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Nenhuma frase bate com esse filtro. Limpe a busca para ver a biblioteca toda.</p>
+  </section>
+
+  <footer>Frases de Baixo — <a href="https://codaciencia.com" target="_blank" rel="noopener">CodaCiencia</a></footer>
+</div>
+<script>
+"use strict";
+/* ===== Dados: escalas e padrões melódicos originais =====
+   Notas são graus da escala (0 = tônica; 90 = oitava; 92 = oitava + 2 graus;
+   -1 = um grau abaixo da tônica). Tempo em semicolcheias: 2 compassos 4/4 = 32 passos.
+   Cada nota: [passo, grau, duração em passos, técnica opcional "h"|"/"] */
+var COLLECTIONS=[
+ {id:"penta-maior",name:"Pentatônica Maior",scale:[0,2,4,7,9],
+  flavor:"Som aberto e melódico, ótimo para grooves maiores e worship animado."},
+ {id:"penta-menor",name:"Pentatônica Menor",scale:[0,3,5,7,10],
+  flavor:"A sonoridade do blues e do rock, pronta para grooves com peso."},
+ {id:"escala-maior",name:"Escala Maior",scale:[0,2,4,5,7,9,11],
+  flavor:"As sete notas para desenhar caminhos entre os acordes."},
+ {id:"escala-menor",name:"Escala Menor Natural",scale:[0,2,3,5,7,8,10],
+  flavor:"Melodias para preencher espaços em músicas em tom menor."}
+];
+var PATTERNS=[
+ /* Básico (1–5) */
+ {name:"Subida Serena",tip:"Suba devagar e deixe cada nota respirar; funciona como virada no fim do refrão.",
+  notes:[[0,0,6],[8,2,6],[16,3,6],[24,2,4],[28,0,4]]},
+ {name:"Pergunta e Resposta",tip:"Toque a primeira metade, ouça a bateria e responda igualzinho na segunda.",
+  notes:[[0,0,4],[4,3,4],[8,2,4],[12,0,4],[16,0,4],[20,3,4],[24,2,4],[28,0,4]]},
+ {name:"Passeio Curto",tip:"Frase de ligação entre acordes: comece na tônica e chegue na próxima tônica no tempo 1.",
+  notes:[[0,0,4],[4,1,4],[8,2,4],[12,3,4],[16,2,4],[20,1,4],[24,0,8]]},
+ {name:"Oitava Alegre",tip:"A oitava no tempo forte levanta o groove sem precisar de muitas notas.",
+  notes:[[0,0,4],[8,90,4],[16,0,4],[20,2,4],[24,3,4],[28,0,4]]},
+ {name:"Descanso no Groove",tip:"O silêncio também toca: respeite as pausas e sinta o bumbo preencher.",
+  notes:[[0,0,4],[8,2,4],[16,3,4],[24,90,4],[28,3,2],[30,2,2]]},
+ /* Intermediário (6–10) */
+ {name:"Ligadura Suave",tip:"Faça o hammer-on sem atacar a segunda nota; a frase fica cantada.",
+  notes:[[0,0,4],[4,2,2],[6,3,2,"h"],[8,2,4],[12,0,4],[16,2,2],[18,3,2,"h"],[20,90,4],[24,3,4],[28,2,4]]},
+ {name:"Deslize de Chegada",tip:"Deslize para a nota de chegada um instante antes do tempo; cria expectativa.",
+  notes:[[0,0,4],[6,1,2],[8,2,4,"/"],[12,3,4],[16,90,4],[22,3,2],[24,2,4,"/"],[28,0,4]]},
+ {name:"Síncope do Refrão",tip:"Notas fora do tempo forte: conte as colcheias em voz alta nas primeiras voltas.",
+  notes:[[0,0,2],[2,0,2],[6,2,2],[8,3,4],[14,2,2],[16,0,2],[18,0,2],[22,3,2],[24,90,4],[30,2,2]]},
+ {name:"Arco Melódico",tip:"Suba até a oitava e desça pelo mesmo caminho; ótimo para pontes de worship.",
+  notes:[[0,0,2],[2,1,2],[4,2,2],[6,3,2],[8,90,4],[12,3,2],[14,2,2],[16,1,2],[18,2,2],[20,3,2],[22,2,2],[24,0,8]]},
+ {name:"Resposta Cantada",tip:"Imite a melodia da voz na segunda metade; o baixo vira contracanto.",
+  notes:[[0,3,4],[4,2,4],[8,0,4],[12,2,4],[16,90,4],[20,3,2],[22,2,2],[24,1,4],[28,0,4]]},
+ /* Avançado (11–15) */
+ {name:"Corrida da Virada",tip:"Semicolcheias só na virada: comece a 80 BPM e suba de 2 em 2.",
+  notes:[[0,0,4],[4,2,4],[8,3,4],[12,90,4],[16,0,1],[17,1,1],[18,2,1],[19,3,1],[20,90,1],[21,3,1],[22,2,1],[23,1,1],[24,0,8]]},
+ {name:"Saltos e Ligados",tip:"Salto para a oitava com hammer-on na volta; mantenha a mão relaxada.",
+  notes:[[0,0,2],[2,90,2],[4,3,2],[6,2,2,"h"],[8,0,2],[10,2,2],[12,3,2],[14,90,2],[16,92,4],[20,90,2],[22,3,2],[24,2,2],[26,1,2],[28,0,4]]},
+ {name:"Groove Quebrado",tip:"Pausas curtas entre notas curtas: o segredo é abafar com a mão esquerda.",
+  notes:[[0,0,1],[2,0,1],[4,2,1],[6,3,1],[8,0,1],[10,90,1],[12,3,1],[14,2,1],[16,0,1],[18,0,1],[20,2,1],[22,3,1],[24,90,2],[28,3,2],[30,0,2]]},
+ {name:"Escada de Dois Compassos",tip:"Suba a escada inteira e pouse na tônica; perfeita para treinar o braço todo.",
+  notes:[[0,0,2],[2,1,2],[4,2,2],[6,3,2],[8,90,2],[10,92,2],[12,90,2],[14,3,2],[16,2,1],[17,3,1],[18,90,1],[19,92,1],[20,90,4],[24,3,2],[26,2,2],[28,0,4]]},
+ {name:"Final com Slide",tip:"Feche a frase deslizando de baixo para a tônica, como assinatura do groove.",
+  notes:[[0,0,2],[2,2,2],[4,3,2],[6,90,2],[8,3,2],[10,2,2],[12,1,2],[14,2,2],[16,3,4],[20,90,4],[24,-1,4],[28,0,4,"/"]]}
+];
+var LEVELS=["Básico","Intermediário","Avançado"];
+var KEYS=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
+var STRINGS=[{name:"G",midi:43},{name:"D",midi:38},{name:"A",midi:33},{name:"E",midi:28}];
+
+function degreeToSemitone(scale,deg){
+  var n=scale.length,d=deg>=90?n+(deg-90):deg;
+  var oct=Math.floor(d/n),idx=((d%n)+n)%n;
+  return scale[idx]+12*oct;
+}
+function rootMidiForKey(pc){return 31+((pc-7)%12+12)%12;} /* tônica entre 31 e 42 */
+function fingering(pitches){
+  var prevFret=7,prevString=2,out=[];
+  pitches.forEach(function(p){
+    var best=null;
+    STRINGS.forEach(function(s,si){
+      var fret=p-s.midi;
+      if(fret<0||fret>17)return;
+      var cost=Math.abs(fret-prevFret)+Math.abs(si-prevString)*1.6+(fret===0?0.6:0);
+      if(!best||cost<best.cost)best={string:si,fret:fret,cost:cost};
+    });
+    out.push(best);prevFret=best.fret;prevString=best.string;
+  });
+  return out;
+}
+function buildPhrases(){
+  var phrases=[];
+  COLLECTIONS.forEach(function(col){
+    PATTERNS.forEach(function(pat,i){
+      phrases.push({
+        id:col.id+"-"+(i+1),collection:col.id,collectionName:col.name,
+        name:pat.name,level:LEVELS[Math.floor(i/5)],
+        tip:pat.tip+" "+col.flavor,
+        notes:pat.notes.map(function(n){
+          return {step:n[0],semi:degreeToSemitone(col.scale,n[1]),dur:n[2],tech:n[3]||null};
+        })
+      });
+    });
+  });
+  return phrases;
+}
+var PHRASES=buildPhrases();
+function phraseInKey(phrase,pc){
+  var root=rootMidiForKey(pc);
+  var pitches=phrase.notes.map(function(n){return root+n.semi;});
+  var fingers=fingering(pitches);
+  return phrase.notes.map(function(n,i){
+    return {step:n.step,dur:n.dur,tech:n.tech,midi:pitches[i],
+            string:fingers[i].string,fret:fingers[i].fret};
+  });
+}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={COLLECTIONS:COLLECTIONS,PATTERNS:PATTERNS,PHRASES:PHRASES,
+    phraseInKey:phraseInKey,degreeToSemitone:degreeToSemitone,rootMidiForKey:rootMidiForKey};
+}
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var favs=load("fdb_favs",{}),studied=load("fdb_studied",{});
+var settings=Object.assign({key:9,bpm:96,loop:true,metro:false,phrase:PHRASES[0].id},load("fdb_settings",{}));
+var filter={collection:"",level:"",q:"",onlyFav:false};
+var current=PHRASES.filter(function(p){return p.id===settings.phrase;})[0]||PHRASES[0];
+
+/* --- controles --- */
+var keySel=$("keySel");
+KEYS.forEach(function(k,i){var o=document.createElement("option");o.value=i;o.textContent=k;keySel.appendChild(o);});
+keySel.value=settings.key;
+var bpmEl=$("bpm");bpmEl.value=settings.bpm;
+$("loop").checked=settings.loop;$("metro").checked=settings.metro;
+function bpmLabel(){$("bpmVal").textContent=bpmEl.value+" BPM";}
+bpmLabel();
+
+var chipsEl=$("collectionChips");
+[{id:"",name:"Todas"}].concat(COLLECTIONS).forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="chip"+(c.id===""?" on":"");
+  b.textContent=c.name;b.dataset.id=c.id;
+  b.onclick=function(){filter.collection=c.id;
+    chipsEl.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===b);});renderGrid();};
+  chipsEl.appendChild(b);
+});
+$("levelSel").onchange=function(e){filter.level=e.target.value;renderGrid();};
+$("search").oninput=function(e){filter.q=e.target.value.trim().toLowerCase();renderGrid();};
+$("onlyFav").onchange=function(e){filter.onlyFav=e.target.checked;renderGrid();};
+
+/* --- tablatura --- */
+function renderTab(){
+  var notes=phraseInKey(current,+keySel.value);
+  var byStep={};notes.forEach(function(n){byStep[n.step]=n;});
+  var html="";
+  STRINGS.forEach(function(s,si){
+    html+="<tr><th class='string'>"+s.name+"</th>";
+    for(var step=0;step<32;step++){
+      var n=byStep[step],cls="cell"+(step===16?" bar":""),txt="·";
+      if(n&&n.string===si){txt=(n.tech==="h"?"H":n.tech==="/"?" /":"")+n.fret;}
+      else if(n){txt="·";}
+      else if(step%4===0){cls+=" rest";txt="P";}
+      html+="<td class='"+cls+"' data-step='"+step+"'>"+txt+"</td>";
+    }
+    html+="</tr>";
+  });
+  html+="<tr class='beats'><td></td>";
+  for(var b=0;b<32;b++)html+="<td"+(b===16?" class='bar'":"")+">"+(b%4===0?((b/4)%4+1):"")+"</td>";
+  html+="</tr>";
+  $("tabTable").innerHTML=html;
+}
+function highlight(step){
+  $("tabTable").querySelectorAll("td.now").forEach(function(td){td.classList.remove("now");});
+  if(step<0)return;
+  $("tabTable").querySelectorAll("td[data-step='"+step+"']").forEach(function(td){td.classList.add("now");});
+}
+
+/* --- áudio --- */
+var AC=window.AudioContext||window.webkitAudioContext,ctx=null,master=null;
+var playing=false,timer=null,nextTime=0,nextStep=0,queue=[],raf=null,prevFreq=null;
+function ensureCtx(){
+  if(ctx)return;
+  ctx=new AC();
+  master=ctx.createGain();master.gain.value=0.9;
+  var comp=ctx.createDynamicsCompressor();
+  master.connect(comp);comp.connect(ctx.destination);
+}
+function bassNote(midi,time,durSec,tech){
+  var freq=440*Math.pow(2,(midi-69)/12);
+  var osc=ctx.createOscillator();osc.type="triangle";
+  var sub=ctx.createOscillator();sub.type="sine";
+  var filter=ctx.createBiquadFilter();filter.type="lowpass";filter.Q.value=2;
+  filter.frequency.setValueAtTime(tech==="h"?500:900,time);
+  filter.frequency.exponentialRampToValueAtTime(220,time+Math.min(durSec,0.5));
+  var g=ctx.createGain(),peak=tech==="h"?0.35:0.55;
+  if(tech==="/"&&prevFreq){
+    osc.frequency.setValueAtTime(prevFreq,time);
+    osc.frequency.exponentialRampToValueAtTime(freq,time+Math.min(0.18,durSec*0.7));
+    sub.frequency.setValueAtTime(prevFreq/2,time);
+    sub.frequency.exponentialRampToValueAtTime(freq/2,time+Math.min(0.18,durSec*0.7));
+  }else{osc.frequency.value=freq;sub.frequency.value=freq/2;}
+  g.gain.setValueAtTime(0,time);
+  g.gain.linearRampToValueAtTime(peak,time+(tech==="h"?0.03:0.008));
+  g.gain.exponentialRampToValueAtTime(0.001,time+Math.max(durSec,0.12));
+  var sg=ctx.createGain();sg.gain.value=0.5;
+  osc.connect(filter);sub.connect(sg);sg.connect(filter);filter.connect(g);g.connect(master);
+  osc.start(time);sub.start(time);osc.stop(time+durSec+0.1);sub.stop(time+durSec+0.1);
+  prevFreq=freq;
+}
+function click(time,accent){
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=accent?1560:1040;
+  g.gain.setValueAtTime(accent?0.18:0.1,time);
+  g.gain.exponentialRampToValueAtTime(0.001,time+0.05);
+  o.connect(g);g.connect(master);o.start(time);o.stop(time+0.06);
+}
+function stepDur(){return 60/(+bpmEl.value)/4;}
+function scheduler(){
+  while(nextTime<ctx.currentTime+0.14){
+    var notes=phraseInKey(current,+keySel.value);
+    var n=notes.filter(function(x){return x.step===nextStep;})[0];
+    if(n) bassNote(n.midi,nextTime,n.dur*stepDur()*0.95,n.tech);
+    if($("metro").checked&&nextStep%4===0)click(nextTime,nextStep%16===0);
+    queue.push({step:nextStep,time:nextTime});
+    nextTime+=stepDur();nextStep++;
+    if(nextStep>=32){
+      if($("loop").checked){nextStep=0;}
+      else{stopAtEnd();break;}
+    }
+  }
+}
+function drawLoop(){
+  if(!playing)return;
+  var now=ctx.currentTime,cur=-1;
+  while(queue.length&&queue[0].time<=now){cur=queue.shift().step;}
+  if(cur>=0)highlight(cur);
+  raf=requestAnimationFrame(drawLoop);
+}
+function startPlay(fromStep){
+  ensureCtx();if(ctx.state==="suspended")ctx.resume();
+  playing=true;nextStep=fromStep||0;nextTime=ctx.currentTime+0.06;queue=[];prevFreq=null;
+  timer=setInterval(scheduler,25);scheduler();drawLoop();
+  $("playBtn").textContent="⏸";
+}
+function stopPlay(){
+  playing=false;clearInterval(timer);cancelAnimationFrame(raf);queue=[];highlight(-1);
+  $("playBtn").textContent="▶";
+}
+function stopAtEnd(){
+  var endTime=nextTime;
+  setTimeout(function(){if(playing&&ctx.currentTime>=endTime-0.05)stopPlay();},
+    Math.max(0,(endTime-ctx.currentTime)*1000));
+  clearInterval(timer);
+}
+$("playBtn").onclick=function(){playing?stopPlay():startPlay(0);};
+keySel.onchange=function(){settings.key=+keySel.value;saveSettings();renderTab();};
+bpmEl.oninput=function(){bpmLabel();settings.bpm=+bpmEl.value;saveSettings();};
+$("loop").onchange=function(e){settings.loop=e.target.checked;saveSettings();};
+$("metro").onchange=function(e){settings.metro=e.target.checked;saveSettings();};
+function saveSettings(){settings.phrase=current.id;save("fdb_settings",settings);}
+
+/* --- seleção e biblioteca --- */
+function selectPhrase(p,scroll){
+  current=p;saveSettings();
+  $("pTitle").textContent=p.name;
+  $("pCollection").textContent=p.collectionName;
+  $("pLevel").textContent=p.level;
+  $("pTip").textContent=p.tip;
+  $("favNow").checked=!!favs[p.id];
+  $("studiedNow").checked=!!studied[p.id];
+  renderTab();renderGrid();
+  if(scroll)window.scrollTo({top:0,behavior:"smooth"});
+}
+$("favNow").onchange=function(e){toggle(favs,current.id,e.target.checked);save("fdb_favs",favs);renderGrid();};
+$("studiedNow").onchange=function(e){toggle(studied,current.id,e.target.checked);save("fdb_studied",studied);renderGrid();};
+function toggle(map,id,on){if(on)map[id]=1;else delete map[id];}
+function renderProgress(){
+  var s=Object.keys(studied).length,f=Object.keys(favs).length;
+  $("progress").innerHTML="Estudadas <b>"+s+"/60</b> · Favoritas <b>"+f+"</b>";
+}
+function renderGrid(){
+  renderProgress();
+  var list=PHRASES.filter(function(p){
+    if(filter.collection&&p.collection!==filter.collection)return false;
+    if(filter.level&&p.level!==filter.level)return false;
+    if(filter.onlyFav&&!favs[p.id])return false;
+    if(filter.q&&(p.name+" "+p.tip+" "+p.collectionName).toLowerCase().indexOf(filter.q)<0)return false;
+    return true;
+  });
+  $("empty").hidden=list.length>0;
+  $("grid").innerHTML=list.map(function(p){
+    return "<article class='card"+(p.id===current.id?" sel":"")+"' data-id='"+p.id+"'>"+
+      "<h3>"+p.name+"</h3><div class='meta'><span class='badge'>"+p.collectionName+"</span>"+
+      "<span class='badge level'>"+p.level+"</span></div><p>"+p.tip+"</p>"+
+      "<div class='acts'><button type='button' class='mini fav"+(favs[p.id]?" on":"")+"' data-act='fav' data-id='"+p.id+"'>♥ Favorita</button>"+
+      "<button type='button' class='mini"+(studied[p.id]?" on":"")+"' data-act='studied' data-id='"+p.id+"'>✓ Estudada</button></div></article>";
+  }).join("");
+  $("grid").querySelectorAll(".card").forEach(function(card){
+    card.onclick=function(e){
+      var btn=e.target.closest("button[data-act]");
+      var p=PHRASES.filter(function(x){return x.id===card.dataset.id;})[0];
+      if(btn){
+        e.stopPropagation();
+        var map=btn.dataset.act==="fav"?favs:studied;
+        toggle(map,p.id,!map[p.id]);
+        save(btn.dataset.act==="fav"?"fdb_favs":"fdb_studied",map);
+        if(p.id===current.id){$("favNow").checked=!!favs[p.id];$("studiedNow").checked=!!studied[p.id];}
+        renderGrid();return;
+      }
+      var wasPlaying=playing;if(playing)stopPlay();
+      selectPhrase(p,true);
+      if(wasPlaying)startPlay(0);
+    };
+  });
+}
+selectPhrase(current,false);
+
+/* --- PWA: instalação --- */
+var deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();deferredPrompt=e;$("installBtn").style.display="inline-block";
+});
+$("installBtn").onclick=function(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){deferredPrompt=null;$("installBtn").style.display="none";});
+};
+window.addEventListener("appinstalled",function(){$("installBtn").style.display="none";});
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(isIOS&&!standalone)$("iosHint").style.display="block";
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
