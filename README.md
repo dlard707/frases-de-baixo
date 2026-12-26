@@ -2,7 +2,8 @@
 
 Biblioteca de frases para contrabaixo: 60 frases originais em 4 coleções
 (Pentatônica Maior, Pentatônica Menor, Escala Maior e Escala Menor Natural),
-com tablatura sincronizada, áudio sintetizado no navegador, transposição
+com tablatura sincronizada, áudio de baixo elétrico real amostrado
+(samples FluidR3 GM, um por nota, embutidos em `samples.js`), transposição
 para os 12 tons, andamento de 80 a 200 BPM, loop e metrônomo.
 
 App web instalável (PWA), sem dependências externas: funciona offline após

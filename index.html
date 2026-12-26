@@ -251,6 +251,7 @@ if(typeof module!=="undefined"&&module.exports){
     phraseInKey:phraseInKey,degreeToSemitone:degreeToSemitone,rootMidiForKey:rootMidiForKey};
 }
 </script>
+<script src="samples.js"></script>
 <script>
 (function(){
 "use strict";
@@ -310,37 +311,56 @@ function highlight(step){
   $("tabTable").querySelectorAll("td[data-step='"+step+"']").forEach(function(td){td.classList.add("now");});
 }
 
-/* --- áudio --- */
+/* --- áudio: baixo elétrico real amostrado (samples.js) --- */
 var AC=window.AudioContext||window.webkitAudioContext,ctx=null,master=null;
-var playing=false,timer=null,nextTime=0,nextStep=0,queue=[],raf=null,prevFreq=null;
+var playing=false,timer=null,nextTime=0,nextStep=0,queue=[],raf=null,prevMidi=null;
+var buffers={},samplesReady=null;
 function ensureCtx(){
   if(ctx)return;
   ctx=new AC();
-  master=ctx.createGain();master.gain.value=0.9;
+  master=ctx.createGain();master.gain.value=0.95;
   var comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-18;comp.ratio.value=4;
   master.connect(comp);comp.connect(ctx.destination);
 }
+function loadSamples(){
+  if(samplesReady)return samplesReady;
+  ensureCtx();
+  var jobs=Object.keys(BASS_SAMPLES).map(function(midi){
+    var bin=atob(BASS_SAMPLES[midi]),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return ctx.decodeAudioData(bytes.buffer).then(function(buf){buffers[midi]=buf;});
+  });
+  samplesReady=Promise.all(jobs);
+  return samplesReady;
+}
 function bassNote(midi,time,durSec,tech){
-  var freq=440*Math.pow(2,(midi-69)/12);
-  var osc=ctx.createOscillator();osc.type="triangle";
-  var sub=ctx.createOscillator();sub.type="sine";
-  var filter=ctx.createBiquadFilter();filter.type="lowpass";filter.Q.value=2;
-  filter.frequency.setValueAtTime(tech==="h"?500:900,time);
-  filter.frequency.exponentialRampToValueAtTime(220,time+Math.min(durSec,0.5));
-  var g=ctx.createGain(),peak=tech==="h"?0.35:0.55;
-  if(tech==="/"&&prevFreq){
-    osc.frequency.setValueAtTime(prevFreq,time);
-    osc.frequency.exponentialRampToValueAtTime(freq,time+Math.min(0.18,durSec*0.7));
-    sub.frequency.setValueAtTime(prevFreq/2,time);
-    sub.frequency.exponentialRampToValueAtTime(freq/2,time+Math.min(0.18,durSec*0.7));
-  }else{osc.frequency.value=freq;sub.frequency.value=freq/2;}
-  g.gain.setValueAtTime(0,time);
-  g.gain.linearRampToValueAtTime(peak,time+(tech==="h"?0.03:0.008));
-  g.gain.exponentialRampToValueAtTime(0.001,time+Math.max(durSec,0.12));
-  var sg=ctx.createGain();sg.gain.value=0.5;
-  osc.connect(filter);sub.connect(sg);sg.connect(filter);filter.connect(g);g.connect(master);
-  osc.start(time);sub.start(time);osc.stop(time+durSec+0.1);sub.stop(time+durSec+0.1);
-  prevFreq=freq;
+  var buf=buffers[midi]||buffers[Math.max(28,Math.min(62,midi))];
+  if(!buf)return;
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var g=ctx.createGain(),peak=tech==="h"?0.55:0.95;
+  if(tech==="/"&&prevMidi!==null&&prevMidi!==midi){
+    /* slide: começa na altura da nota anterior e desliza até a nota alvo */
+    src.playbackRate.setValueAtTime(Math.pow(2,(prevMidi-midi)/12),time);
+    src.playbackRate.exponentialRampToValueAtTime(1,time+Math.min(0.16,durSec*0.6));
+  }
+  if(tech==="h"){
+    /* hammer-on: sem novo ataque, som mais macio */
+    var filter=ctx.createBiquadFilter();filter.type="lowpass";filter.frequency.value=1400;
+    src.connect(filter);filter.connect(g);
+    g.gain.setValueAtTime(0,time);
+    g.gain.linearRampToValueAtTime(peak,time+0.025);
+  }else{
+    src.connect(g);
+    g.gain.setValueAtTime(peak,time);
+  }
+  /* abafa a corda no fim da duração, como no baixo de verdade */
+  var end=time+Math.max(durSec,0.14);
+  g.gain.setValueAtTime(peak,Math.max(time,end-0.07));
+  g.gain.exponentialRampToValueAtTime(0.001,end);
+  g.connect(master);
+  src.start(time);src.stop(end+0.05);
+  prevMidi=midi;
 }
 function click(time,accent){
   var o=ctx.createOscillator(),g=ctx.createGain();
@@ -373,9 +393,13 @@ function drawLoop(){
 }
 function startPlay(fromStep){
   ensureCtx();if(ctx.state==="suspended")ctx.resume();
-  playing=true;nextStep=fromStep||0;nextTime=ctx.currentTime+0.06;queue=[];prevFreq=null;
-  timer=setInterval(scheduler,25);scheduler();drawLoop();
-  $("playBtn").textContent="⏸";
+  $("playBtn").textContent="…";
+  loadSamples().then(function(){
+    if(playing)return;
+    playing=true;nextStep=fromStep||0;nextTime=ctx.currentTime+0.06;queue=[];prevMidi=null;
+    timer=setInterval(scheduler,25);scheduler();drawLoop();
+    $("playBtn").textContent="⏸";
+  });
 }
 function stopPlay(){
   playing=false;clearInterval(timer);cancelAnimationFrame(raf);queue=[];highlight(-1);
