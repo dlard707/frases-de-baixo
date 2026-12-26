@@ -37,6 +37,10 @@ h1 .hl{color:var(--accent)}
   background:#2c3352;color:var(--accent2);border:1px solid var(--line)}
 .badge.level{color:var(--accent)}
 .tip{color:var(--muted);margin:8px 0 14px}
+.apps{margin:0 0 14px}
+.appbox{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.appbox p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.appbox b{color:var(--text)}
 .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:12px 0}
 .controls label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
 .controls .row{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--text)}
@@ -108,6 +112,12 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
       <span><span class="badge" id="pCollection"></span> <span class="badge level" id="pLevel"></span></span>
     </div>
     <p class="tip" id="pTip"></p>
+    <div class="apps">
+      <div class="appbox"><span class="badge" id="pWay"></span>
+        <p><b>🎤 Pop:</b> <span id="pPop"></span></p>
+        <p><b>🙌 Worship:</b> <span id="pWorship"></span></p>
+      </div>
+    </div>
     <div class="transport">
       <button id="playBtn" type="button" aria-label="Tocar ou pausar">▶</button>
       <div class="controls" style="margin:0">
@@ -196,6 +206,59 @@ var PATTERNS=[
  {name:"Final com Slide",tip:"Feche a frase deslizando de baixo para a tônica, como assinatura do groove.",
   notes:[[0,0,2],[2,2,2],[4,3,2],[6,90,2],[8,3,2],[10,2,2],[12,1,2],[14,2,2],[16,3,4],[20,90,4],[24,-1,4],[28,0,4,"/"]]}
 ];
+
+/* ===== Aplicações: 5 jeitos de usar escalas no groove pop/rock =====
+   1) Colcheias constantes na fundamental  2) Dinâmica (intensidade)
+   3) Finais e viradas com pentatônica    4) Tríades/arpejos p/ sair da tônica
+   5) Padrões melódicos da escala (pergunta e resposta, síncope) */
+var APPLICATIONS=[
+ {way:"4 · Tríades e arpejos",
+  pop:"Verso pop em I–V–vi–IV: toque a frase sobre o vi (relativo menor) subindo devagar até a terça, no lugar de ficar só na tônica em colcheias.",
+  worship:"Ponte de worship em vi–IV–I–V: use no IV, com notas longas e dinâmica baixa, preparando a volta do refrão."},
+ {way:"5 · Pergunta e resposta",
+  pop:"Refrão pop rock: responda à frase do vocal nos dois compassos finais do loop I–V–vi–IV, repetindo o desenho igualzinho.",
+  worship:"Ministração espontânea: toque a pergunta, deixe o teclado responder, e repita a resposta quando a congregação entrar."},
+ {way:"4 · Tríades e arpejos",
+  pop:"Ligação entre acordes num pop em Lá maior (A–E–F#m–D): caminhe pela escala do F#m e pouse na tônica do D no tempo 1.",
+  worship:"Transição verso→refrão: caminhe do vi para o IV ligando os acordes, sem parar o groove de colcheias da bateria."},
+ {way:"1 · Colcheias na fundamental + oitava",
+  pop:"Groove pop dançante: alterne tônica e oitava em colcheias constantes, como nas linhas de disco/pop moderno, e feche com a frase.",
+  worship:"Refrão animado de louvor: oitava no tempo forte levanta a congregação; mantenha colcheias firmes com o bumbo."},
+ {way:"2 · Dinâmica e silêncio",
+  pop:"Verso pop intimista: toque pianíssimo, respeite as pausas e deixe a caixa preencher; suba a intensidade só no pré-refrão.",
+  worship:"Momento de oração/ministração: notas espaçadas e suaves, crescendo de intensidade conforme a música sobe para o refrão."},
+ {way:"5 · Padrões melódicos da escala",
+  pop:"Pré-refrão pop: hammer-ons cantados sobre o IV–V criam melodia sem sair da escala, estilo balada pop rock.",
+  worship:"Ponte worship: frase ligada e melódica sobre vi–IV, imitando a linha do vocal com dinâmica crescente."},
+ {way:"3 · Finais com pentatônica",
+  pop:"Final de refrão pop rock: deslize chegando na tônica do próximo verso, como assinatura de virada funk/rock.",
+  worship:"Virada para o refrão final: slide de chegada no I, junto com a virada da bateria, anuncia a explosão do louvor."},
+ {way:"5 · Síncope e padrão rítmico",
+  pop:"Groove pop funk: notas sincopadas fora do tempo forte, travadas com o bumbo, no loop I–IV.",
+  worship:"Refrão worship com groove: síncope leve no vi–IV–I–V sem perder a firmeza para a congregação cantar."},
+ {way:"5 · Padrões melódicos da escala",
+  pop:"Ponte de balada pop: arco subindo até a oitava e descendo, sobre I–vi–IV–V, com dinâmica em crescendo.",
+  worship:"Ponte de worship (build-up): suba o arco a cada repetição, aumentando intensidade até o refrão final."},
+ {way:"5 · Pergunta e resposta",
+  pop:"Verso pop: contracanto respondendo à melodia do cantor nas pausas da voz, sobre o vi–IV.",
+  worship:"Ministração: responda à frase do líder de louvor, como contracanto, mantendo espaço para a voz."},
+ {way:"3 · Finais com pentatônica",
+  pop:"Virada de bateria no pop rock: corrida de semicolcheias da pentatônica no último compasso do refrão.",
+  worship:"Transição para o refrão final: corrida curta e precisa junto com a virada, sem atropelar a congregação."},
+ {way:"4 · Tríades e arpejos",
+  pop:"Groove pop com saltos de oitava e tríade, estilo linhas dançantes de pop/funk moderno sobre I–V.",
+  worship:"Refrão worship animado: saltos para a oitava com hammer-on dão energia sem sair da harmonia vi–IV–I–V."},
+ {way:"1 · Colcheias + dinâmica",
+  pop:"Groove pop quebrado: notas curtas abafadas em colcheias, dinâmica forte, travado com guitarra rítmica.",
+  worship:"Louvor animado/jovem: groove quebrado e abafado no refrão, firme no tempo para a igreja pular junto."},
+ {way:"5 · Padrões melódicos da escala",
+  pop:"Solo/ponte instrumental pop rock: escada da escala inteira subindo dois compassos e pousando na tônica.",
+  worship:"Momento instrumental da ponte: escada melódica sobre IV–V preparando a volta triunfal do refrão."},
+ {way:"3 · Finais com pentatônica",
+  pop:"Final da música pop: feche com slide de baixo para a tônica, assinatura clássica de final funk/rock.",
+  worship:"Final do louvor: slide chegando na tônica junto com o acorde final da banda, fechando com autoridade."}
+];
+
 var LEVELS=["Básico","Intermediário","Avançado"];
 var KEYS=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
 var STRINGS=[{name:"G",midi:43},{name:"D",midi:38},{name:"A",midi:33},{name:"E",midi:28}];
@@ -226,7 +289,7 @@ function buildPhrases(){
     PATTERNS.forEach(function(pat,i){
       phrases.push({
         id:col.id+"-"+(i+1),collection:col.id,collectionName:col.name,
-        name:pat.name,level:LEVELS[Math.floor(i/5)],
+        name:pat.name,level:LEVELS[Math.floor(i/5)],app:APPLICATIONS[i],
         tip:pat.tip+" "+col.flavor,
         notes:pat.notes.map(function(n){
           return {step:n[0],semi:degreeToSemitone(col.scale,n[1]),dur:n[2],tech:n[3]||null};
@@ -425,6 +488,9 @@ function selectPhrase(p,scroll){
   $("pCollection").textContent=p.collectionName;
   $("pLevel").textContent=p.level;
   $("pTip").textContent=p.tip;
+  $("pWay").textContent="Jeito "+p.app.way;
+  $("pPop").textContent=p.app.pop;
+  $("pWorship").textContent=p.app.worship;
   $("favNow").checked=!!favs[p.id];
   $("studiedNow").checked=!!studied[p.id];
   renderTab();renderGrid();
