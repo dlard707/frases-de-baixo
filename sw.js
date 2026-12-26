@@ -1,6 +1,6 @@
 "use strict";
 /* Frases de Baixo — service worker: cache-first com atualização em segundo plano. */
-var CACHE = "frases-de-baixo-v3";
+var CACHE = "frases-de-baixo-v4";
 var SHELL = ["./", "index.html", "samples.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (event) {
